@@ -49,6 +49,7 @@
 | 25-27 | 人気・走破タイム(秒)・走破時計(分秒) | results。26と27は一致するか照合 |
 | 29-33 | 通過順×4・上がり3F | results |
 | 34 | 馬体重 | entries |
+| 36 | 調教師の所属地（美・栗・招・無） | entries.trainer_area |
 | 38-40 | 血統登録番号(8桁)・騎手コード・調教師コード | entries。8桁は世紀を補って10桁に |
 | 41 | レースID(10桁か18桁) | 1〜7・20列と照合 |
 | 44-46（フルセットだけ） | 父・母・母の父 | pedigrees |
@@ -100,7 +101,7 @@ IDM・指数などの列、KYI（前日の競走馬データ）など他のフ�
 |---|---|
 | pedigrees | horse_id*, sire*, dam, damsire（レースを示す列は不要） |
 | races | race_date*, race_name, class_code, surface, track_code, layout, distance_m, declared_runners, post_time |
-| entries | horse_no*, frame_no, horse_id, horse_name, sex, age, carried_weight, jockey_code, jockey_name, trainer_code, trainer_name, horse_weight, horse_weight_diff, entry_status |
+| entries | horse_no*, frame_no, horse_id, horse_name, sex, age, carried_weight, jockey_code, jockey_name, trainer_code, trainer_name, trainer_area, horse_weight, horse_weight_diff, entry_status |
 | results | horse_no*, finish_pos, crossing_pos, abnormal, time, last3f, corner1-4, final_win_odds, final_place_low, final_popularity |
 | payouts | bet_type*, combination*, payout_yen*, popularity |
 | odds_snapshots | bet_type*, combination*, observed_at*, odds*, odds_high, popularity, odds_state |

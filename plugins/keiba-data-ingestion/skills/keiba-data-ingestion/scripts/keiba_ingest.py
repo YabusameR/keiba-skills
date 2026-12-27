@@ -11,12 +11,12 @@
 """
 import argparse, collections, csv, datetime as dt, hashlib, io, json, pathlib, re, sqlite3, sys, unicodedata
 
-VERSION = "1.2"
+VERSION = "1.3"
 JST = dt.timezone(dt.timedelta(hours=9))
 # 値が食い違ったときに残す側（小さいほど優先）
 PRIORITY = {"jravan": 0, "target": 1, "nar": 1, "jrdb": 2, "manual": 3, "web": 4}
 NAMES = {"race_name", "horse_name", "jockey_name", "trainer_name", "class_code",
-         "jockey_code", "trainer_code", "sire", "dam", "damsire"}  # 表記・コード体系がソースごとに違うので比較しない
+         "jockey_code", "trainer_code", "sire", "dam", "damsire", "trainer_area"}  # 表記・コード体系がソースごとに違うので比較しない
 
 JV_COURSE = dict(zip([f"{i:02d}" for i in range(1, 11)],
                      "札幌 函館 福島 新潟 東京 中山 中京 京都 阪神 小倉".split()))
@@ -203,7 +203,7 @@ def parse_target(c, ctx):
                 distance_m=num(c[12], "距離"), declared_runners=num(c[19], "頭数"))
     ent = dict(race_key=key, horse_no=hno, horse_id=horse_id(c[38]), horse_name=nfkc(c[14]), sex=nfkc(c[15]) or None,
                age=num(c[16], "年齢"), carried_weight_x10=num(c[18], "斤量", 10, True), jockey_name=nfkc(c[17]) or None,
-               jockey_code=nfkc(c[39]) or None, trainer_name=nfkc(c[35]) or None, trainer_code=nfkc(c[40]) or None,
+               jockey_code=nfkc(c[39]) or None, trainer_name=nfkc(c[35]) or None, trainer_code=nfkc(c[40]) or None, trainer_area=nfkc(c[36]) or None,
                horse_weight=w, entry_status=status(ab))
     res = dict(race_key=key, horse_no=hno, finish_pos=fin, crossing_pos=num(c[22], "入線", zero_null=True), abnormal=ab,
                time_x10=t, last3f_x10=num(c[33], "上がり", 10, True), final_win_odds_x10=odds,
@@ -284,7 +284,7 @@ CANON = {  # canonical形式で受け取る列（人が読む単位: kg・秒・
     "pedigrees": "horse_id sire dam damsire",
     "races": "race_date race_name class_code surface track_code layout distance_m declared_runners post_time",
     "entries": "horse_no frame_no horse_id horse_name sex age carried_weight jockey_code jockey_name trainer_code "
-               "trainer_name horse_weight horse_weight_diff entry_status",
+               "trainer_name trainer_area horse_weight horse_weight_diff entry_status",
     "results": "horse_no finish_pos crossing_pos abnormal time last3f corner1 corner2 corner3 corner4 final_win_odds "
                "final_place_low final_popularity",
     "payouts": "bet_type combination payout_yen popularity",
@@ -398,7 +398,7 @@ def parse_canon(r, ctx):
             row.update(frame_no=num(g("frame_no"), "frame_no", zero_null=True), horse_id=horse_id(g("horse_id")), age=num(g("age"), "age"),
                        carried_weight_x10=unit(g("carried_weight"), "carried_weight", U.get("carried_weight")),
                        horse_weight=w, horse_weight_diff=d, entry_status=nfkc(g("entry_status")) or None,
-                       **{k: txt(k) for k in ("horse_name", "sex", "jockey_code", "jockey_name", "trainer_code", "trainer_name")})
+                       **{k: txt(k) for k in ("horse_name", "sex", "jockey_code", "jockey_name", "trainer_code", "trainer_name", "trainer_area")})
             if row["entry_status"] not in (None, "entered", "scratched", "excluded"): raise Bad("unknown_code", f"entry_status={row['entry_status']}")
         else:
             row.update(finish_pos=num(g("finish_pos"), "finish_pos", zero_null=True), crossing_pos=num(g("crossing_pos"), "crossing_pos", zero_null=True),
@@ -508,6 +508,8 @@ def connect(p, create=False):
         db.execute("ALTER TABLE races ADD COLUMN layout TEXT CHECK (layout IN ('std','outer'))")
         print("注意: 1.0で作ったDBに内外の列を足した。1.0はTARGETの障害戦を平地として保存していたので、"
               "成績CSVを取り込んだDBは作り直すこと", file=sys.stderr)
+    if "trainer_area" not in [x[1] for x in db.execute("PRAGMA table_info(entries)")]:
+        db.execute("ALTER TABLE entries ADD COLUMN trainer_area TEXT")
     return db
 
 

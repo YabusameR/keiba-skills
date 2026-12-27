@@ -1,4 +1,4 @@
--- keiba-data-ingestion schema v1.2 (SQLite)
+-- keiba-data-ingestion schema v1.3 (SQLite)
 -- 単位: *_x10 は 0.1 単位の整数（斤量 55.0kg=550, 93.4秒=934, 3.5倍=35）。日時は JST。
 CREATE TABLE IF NOT EXISTS ingest_runs (
   run_id INTEGER PRIMARY KEY, started_at TEXT NOT NULL, source TEXT NOT NULL,
@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS entries (
   frame_no INTEGER, horse_id TEXT, horse_name TEXT, sex TEXT, age INTEGER,
   carried_weight_x10 INTEGER, jockey_code TEXT, jockey_name TEXT,
   trainer_code TEXT, trainer_name TEXT,
+  trainer_area TEXT,                    -- TARGETの所属地: 美/栗/招/無
   horse_weight INTEGER, horse_weight_diff INTEGER,
   entry_status TEXT NOT NULL DEFAULT 'entered' CHECK (entry_status IN ('entered','scratched','excluded')),
   source TEXT NOT NULL, run_id INTEGER NOT NULL REFERENCES ingest_runs,
