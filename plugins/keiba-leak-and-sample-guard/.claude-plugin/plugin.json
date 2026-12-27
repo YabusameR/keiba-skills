@@ -1,0 +1,8 @@
+{
+  "name": "keiba-leak-and-sample-guard",
+  "version": "1.0.0",
+  "description": "競馬の特徴量やバックテストに未来の情報が混ざっていないかと、回収率を支える分母が足りているかを検査するときのルールと検査スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}

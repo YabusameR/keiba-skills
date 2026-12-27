@@ -7,6 +7,7 @@
 | スキル | できること |
 |---|---|
 | [keiba-data-ingestion](plugins/keiba-data-ingestion/README.md) | TARGETやJRDBなどのデータを検査しながら、1つのデータベースにまとめるときのルールと変換スクリプト |
+| [keiba-leak-and-sample-guard](plugins/keiba-leak-and-sample-guard/README.md) | バックテストに未来の情報が混ざっていないか、回収率の分母が足りているかを検査するときのルールと検査スクリプト |
 
 ## 入れ方
 
@@ -22,6 +23,7 @@
 
 ```
 /plugin install keiba-data-ingestion@ryoma-keiba-skills
+/plugin install keiba-leak-and-sample-guard@ryoma-keiba-skills
 ```
 
 ### .skill ファイルを使う
