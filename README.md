@@ -21,6 +21,7 @@
 | [keiba-value-longshot-miner](plugins/keiba-value-longshot-miner/README.md) | 人気の割に評価が低すぎる馬を、オッズに織り込まれていない根拠から抽出し、軸候補・単勝・ヒモに分けるときのルールと計算スクリプト |
 | [keiba-staking-and-anti-trigami](plugins/keiba-staking-and-anti-trigami/README.md) | 買い目に上限付きで金額を配分し、当たっても赤字になる買い目を検査するときのルールと計算スクリプト |
 | [keiba-postmortem-logger](plugins/keiba-postmortem-logger/README.md) | 結果を買い目や事前の判定と突き合わせ、収支の集計・外れた原因の仕分け・基準の見直し案の管理をするときのルールとスクリプト |
+| [keiba-quick-preview](plugins/keiba-quick-preview/README.md) | 過去データのデータベースが無くても、出馬表と近走だけから、1レースの印と理由、分からない点をまとめる簡易予想のルールとスクリプト |
 
 ## 入れ方
 
@@ -48,6 +49,7 @@
 /plugin install keiba-value-longshot-miner@ryoma-keiba-skills
 /plugin install keiba-staking-and-anti-trigami@ryoma-keiba-skills
 /plugin install keiba-postmortem-logger@ryoma-keiba-skills
+/plugin install keiba-quick-preview@ryoma-keiba-skills
 ```
 
 ### .skill ファイルを使う
@@ -62,13 +64,17 @@
 
 ### データなしで試す
 
-買い目とオッズだけで使えるものから試せます。
+出馬表や、買い目とオッズだけで使えるものから試せます。
+
+> この出馬表と馬柱で、印を付けて
 
 > 三連複5点を500円ずつ買いたい。オッズは4.5、15、30、22、45倍。12頭立てで、トリガミになる？
 
 > 予算3,000円で、この5点に配り直して
 
 > パドックの観測用紙を作って
+
+印を付ける簡易予想（quick-preview）は、過去データで確かめたものではありません。勝率や期待値は出しません。
 
 ### 最初の準備（1回だけ）
 

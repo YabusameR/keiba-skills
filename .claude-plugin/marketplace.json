@@ -72,6 +72,11 @@
       "name": "keiba-postmortem-logger",
       "source": "./plugins/keiba-postmortem-logger",
       "description": "競馬の結果を買い目や事前の判定と突き合わせ、収支の集計・外れた原因の仕分け・基準の見直し案の管理をするときのルールとスクリプト"
+    },
+    {
+      "name": "keiba-quick-preview",
+      "source": "./plugins/keiba-quick-preview",
+      "description": "過去データのデータベースが無くても、出馬表と近走だけから、1レースの印と理由、分からない点をまとめる簡易予想のルールとスクリプト"
     }
   ]
 }

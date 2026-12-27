@@ -1,0 +1,8 @@
+{
+  "name": "keiba-quick-preview",
+  "version": "1.0.0",
+  "description": "過去データのデータベースが無くても、出馬表と近走だけから、1レースの印と理由、分からない点をまとめる簡易予想のルールとスクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}
