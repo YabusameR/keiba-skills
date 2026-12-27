@@ -51,6 +51,7 @@
 | 34 | 馬体重 | entries |
 | 38-40 | 血統登録番号(8桁)・騎手コード・調教師コード | entries。8桁は世紀を補って10桁に |
 | 41 | レースID(10桁か18桁) | 1〜7・20列と照合 |
+| 44-46（フルセットだけ） | 父・母・母の父 | pedigrees |
 | 42か49 | 確定単勝オッズ（0.0は取消や票数なし→NULL） | results.final_win_odds_x10 |
 
 列数で配置が変わる: 41=基本、42-44=基本+オッズ、48=フルセット、49以上=フルセット+オッズ。
@@ -97,6 +98,7 @@ IDM・指数などの列、KYI（前日の競走馬データ）など他のフ�
 
 | 表 | 列（*は必須） |
 |---|---|
+| pedigrees | horse_id*, sire*, dam, damsire（レースを示す列は不要） |
 | races | race_date*, race_name, class_code, surface, track_code, layout, distance_m, declared_runners, post_time |
 | entries | horse_no*, frame_no, horse_id, horse_name, sex, age, carried_weight, jockey_code, jockey_name, trainer_code, trainer_name, horse_weight, horse_weight_diff, entry_status |
 | results | horse_no*, finish_pos, crossing_pos, abnormal, time, last3f, corner1-4, final_win_odds, final_place_low, final_popularity |

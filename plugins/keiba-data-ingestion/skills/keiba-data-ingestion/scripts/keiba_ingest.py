@@ -11,12 +11,12 @@
 """
 import argparse, collections, csv, datetime as dt, hashlib, io, json, pathlib, re, sqlite3, sys, unicodedata
 
-VERSION = "1.1"
+VERSION = "1.2"
 JST = dt.timezone(dt.timedelta(hours=9))
 # 値が食い違ったときに残す側（小さいほど優先）
 PRIORITY = {"jravan": 0, "target": 1, "nar": 1, "jrdb": 2, "manual": 3, "web": 4}
 NAMES = {"race_name", "horse_name", "jockey_name", "trainer_name", "class_code",
-         "jockey_code", "trainer_code"}  # 表記・コード体系がソースごとに違うので比較しない
+         "jockey_code", "trainer_code", "sire", "dam", "damsire"}  # 表記・コード体系がソースごとに違うので比較しない
 
 JV_COURSE = dict(zip([f"{i:02d}" for i in range(1, 11)],
                      "札幌 函館 福島 新潟 東京 中山 中京 京都 阪神 小倉".split()))
@@ -210,6 +210,8 @@ def parse_target(c, ctx):
                final_popularity=num(c[25], "人気", zero_null=True),
                **{f"corner{n}": num(c[28 + n], f"{n}角", zero_null=True) for n in range(1, 5)})
     out = dict(races=[race], entries=[ent], results=[res])
+    if lay.startswith("full") and ent["horse_id"] and nfkc(c[44]):
+        out["pedigrees"] = [dict(horse_id=ent["horse_id"], sire=nfkc(c[44]), dam=nfkc(c[45]) or None, damsire=nfkc(c[46]) or None)]
     if going:
         out["track_conditions"] = [dict(race_date=rd, course_code=course, race_key=key, surface=race["surface"],
                                         status=ctx["cond_state"], observed_at=ctx["observed"], going=going, going_raw=nfkc(c[13]))]
@@ -279,6 +281,7 @@ def parse_sed(b, ctx):
 
 
 CANON = {  # canonical形式で受け取る列（人が読む単位: kg・秒・倍）
+    "pedigrees": "horse_id sire dam damsire",
     "races": "race_date race_name class_code surface track_code layout distance_m declared_runners post_time",
     "entries": "horse_no frame_no horse_id horse_name sex age carried_weight jockey_code jockey_name trainer_code "
                "trainer_name horse_weight horse_weight_diff entry_status",
@@ -348,6 +351,8 @@ def parse_canon(r, ctx):
     g = lambda k: r.get(k) or ""
     txt = lambda k: nfkc(g(k)) or None
     warn = []
+    if tb == "pedigrees":
+        return {tb: [dict(horse_id=need(horse_id(g("horse_id")), "horse_id"), sire=need(txt("sire"), "sire"), dam=txt("dam"), damsire=txt("damsire"))]}, warn
     if tb == "track_conditions":
         key, _ = canon_key(r, ctx, False)
         st = nfkc(g("status")) or ("provisional" if ctx["state"] == "preliminary" else None)
@@ -417,7 +422,7 @@ def parse_canon(r, ctx):
 
 
 # ---------------------------------------------------------------- DB
-PK = {"races": ["race_key"], "entries": ["race_key", "horse_no"], "results": ["race_key", "horse_no"],
+PK = {"pedigrees": ["horse_id"], "races": ["race_key"], "entries": ["race_key", "horse_no"], "results": ["race_key", "horse_no"],
       "payouts": ["race_key", "bet_type", "combination"],
       "odds_snapshots": ["race_key", "bet_type", "combination", "observed_at", "source"],
       "track_conditions": ["race_date", "course_code", "race_key", "surface", "status", "observed_at", "source"]}
@@ -497,8 +502,9 @@ def connect(p, create=False):
     if not create and not pathlib.Path(p).exists(): sys.exit(f"DBがありません: {p}（先に init）")
     db = sqlite3.connect(p, isolation_level=None)
     db.execute("PRAGMA foreign_keys=ON")
-    if create: db.executescript((pathlib.Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
-    elif "layout" not in [x[1] for x in db.execute("PRAGMA table_info(races)")]:
+    have = db.execute("SELECT count(*) FROM sqlite_master WHERE name='races'").fetchone()[0]
+    db.executescript((pathlib.Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))  # 足りない表だけ作られる
+    if have and "layout" not in [x[1] for x in db.execute("PRAGMA table_info(races)")]:
         db.execute("ALTER TABLE races ADD COLUMN layout TEXT CHECK (layout IN ('std','outer'))")
         print("注意: 1.0で作ったDBに内外の列を足した。1.0はTARGETの障害戦を平地として保存していたので、"
               "成績CSVを取り込んだDBは作り直すこと", file=sys.stderr)

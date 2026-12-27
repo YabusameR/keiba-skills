@@ -20,6 +20,7 @@
 
 | テーブル | 主キー | 外部キー | 内容 |
 |---|---|---|---|
+| pedigrees | horse_id | | 父・母・母父。馬ごとに1行 |
 | races | race_key | | レースの条件 |
 | entries | race_key, horse_no | races | 出走馬。取消・除外は `entry_status` |
 | results | race_key, horse_no | entries | 着順・タイム・**確定**オッズ。`data_state` で速報と確定を区別 |
