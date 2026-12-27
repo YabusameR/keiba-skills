@@ -1,4 +1,4 @@
--- keiba-data-ingestion schema v1.3 (SQLite)
+-- keiba-data-ingestion schema v1.4 (SQLite)
 -- 単位: *_x10 は 0.1 単位の整数（斤量 55.0kg=550, 93.4秒=934, 3.5倍=35）。日時は JST。
 CREATE TABLE IF NOT EXISTS ingest_runs (
   run_id INTEGER PRIMARY KEY, started_at TEXT NOT NULL, source TEXT NOT NULL,

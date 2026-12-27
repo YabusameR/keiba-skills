@@ -1,6 +1,6 @@
 ---
 name: keiba-data-ingestion
-description: 競馬データ（JRA-VAN DataLab. / TARGET frontier JV / JRDB / 地方競馬DATA / 馬場情報・オッズのCSVやTSV、固定長テキスト）を検証しながら正規化し、SQLiteのレースDBへ取り込むスキル。「データ取り込み」「TARGETのCSVを変換」「JRDB変換」「SEDを読んで」「DB更新」「レースマスタ作成」「オッズを保存」「払戻を入れて」「取り込みが失敗する・件数が合わない・文字化けする」と言われたら使う。競馬の指数・期待値・回収率・バックテストを頼まれ、元のCSVやテキストがまだDBに入っていないときも、分析の前に使う。予想そのものや買い目の作成には使わない。
+description: 競馬データ（JRA-VAN DataLab. / TARGET frontier JV / JRDB / 地方競馬DATA / JRA公式の成績PDF / 馬場情報・オッズのCSVやTSV、固定長テキスト）を検証しながら正規化し、SQLiteのレースDBへ取り込むスキル。「データ取り込み」「TARGETのCSVを変換」「JRDB変換」「JRAの成績PDFを読んで」「無料のデータで始めたい」「SEDを読んで」「DB更新」「レースマスタ作成」「オッズを保存」「払戻を入れて」「取り込みが失敗する・件数が合わない・文字化けする」と言われたら使う。競馬の指数・期待値・回収率・バックテストを頼まれ、元のCSVやテキストがまだDBに入っていないときも、分析の前に使う。予想そのものや買い目の作成には使わない。
 ---
 
 # 競馬データの取り込み
@@ -24,6 +24,8 @@ python3 $S report --db keiba.db --run 3
 python3 $S quarantine --db keiba.db                       # 未解決の一覧
 python3 $S quarantine --db keiba.db --resolve 12 --note "元データを再出力して取り込み済み"
 ```
+
+JRA公式の成績PDFは `scripts/jra_pdf.py` で読む（`references/jra-pdf.md`）。
 
 `canonical` は見出し付きCSV/TSV用（`--tsv`）。列名や単位が違うときは `--map` のJSONで対応づける。
 書き方と、JV-Data・地方競馬DATA・配当CSVの入れ方は `references/source-mappings.md`。

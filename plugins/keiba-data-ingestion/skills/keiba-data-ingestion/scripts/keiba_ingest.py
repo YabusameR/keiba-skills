@@ -11,10 +11,10 @@
 """
 import argparse, collections, csv, datetime as dt, hashlib, io, json, pathlib, re, sqlite3, sys, unicodedata
 
-VERSION = "1.3"
+VERSION = "1.4"
 JST = dt.timezone(dt.timedelta(hours=9))
 # 値が食い違ったときに残す側（小さいほど優先）
-PRIORITY = {"jravan": 0, "target": 1, "nar": 1, "jrdb": 2, "manual": 3, "web": 4}
+PRIORITY = {"jravan": 0, "jra": 0, "target": 1, "nar": 1, "jrdb": 2, "manual": 3, "web": 4}
 NAMES = {"race_name", "horse_name", "jockey_name", "trainer_name", "class_code",
          "jockey_code", "trainer_code", "sire", "dam", "damsire", "trainer_area"}  # 表記・コード体系がソースごとに違うので比較しない
 
@@ -133,6 +133,7 @@ def split_id(raw):
 def horse_id(s):
     s = nfkc(s)
     if not s or not s.strip("0"): return None
+    if re.fullmatch(r"name:\d{4}:.+", s): return s   # 登録番号の無いデータ用（生年:馬名）
     if not s.isdigit(): raise Bad("parse_error", f"血統登録番号={s!r}")
     if len(s) == 7: s = "0" + s                       # CSVを表計算で開いた際の先頭ゼロ落ち
     if len(s) == 8: s = str(year4(int(s[:2]))) + s[2:]
