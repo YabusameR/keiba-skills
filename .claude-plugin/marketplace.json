@@ -44,6 +44,11 @@
       "description": "競馬場・芝ダートごとに、枠と位置取りの有利不利がいつもと違うかを判定するときのルールと計算スクリプト"
     },
     {
+      "name": "keiba-realtime-bias-adjuster",
+      "source": "./plugins/keiba-realtime-bias-adjuster",
+      "description": "開催当日に、終わったレースの結果や馬場の変化をもとに、前日の指数を上限つきで補正して記録するときのルールと計算スクリプト"
+    },
+    {
       "name": "keiba-paddock-gauntlet-checker",
       "source": "./plugins/keiba-paddock-gauntlet-checker",
       "description": "競馬のパドックと返し馬の観測を、オッズを見る前に記録・確定し、直前の状態変化を整理して振り返るときのルールと記録スクリプト"

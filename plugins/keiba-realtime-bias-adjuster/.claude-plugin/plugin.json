@@ -1,0 +1,8 @@
+{
+  "name": "keiba-realtime-bias-adjuster",
+  "version": "1.0.0",
+  "description": "開催当日に、終わったレースの結果や馬場の変化をもとに、前日の指数を上限つきで補正して記録するときのルールと計算スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}
