@@ -41,7 +41,7 @@ python3 $T horses --db keiba.db --from 2026-12-01 --to 2026-12-27 --events event
 ## 手順
 
 1. **`check` で、偏りが翌日まで続くかを見る。** 「続く根拠なし」と出た種類（例: ダートの位置取り）は、前日までの結果で予想を動かさない。
-   数か月に1回やり直せばよい。
+   「当日の前半の結果は、同じ日の後半に効くか」も出る。当日の修正は `keiba-realtime-bias-adjuster` が `bias.json` を使って行う。数か月に1回やり直せばよい。
 2. **出来事を集める。** JRAの馬場情報で、使用コース（A〜D）と変わる日、芝の張替え、作業、雨を調べ、`events.csv` に書く。
    柵の情報が無いまま判定すると `RAIL_UNKNOWN` が付く。`references/environmental-factors.md`。
 3. **`judge` を実行する。** 芝とダートは必ず別々に出る。合わせた数字は作らない。

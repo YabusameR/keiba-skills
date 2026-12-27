@@ -1,6 +1,6 @@
 {
   "name": "keiba-track-bias-detector",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "競馬場・芝ダートごとに、枠と位置取りの有利不利がいつもと違うかを判定するときのルールと計算スクリプト",
   "author": {
     "name": "YabusameRyoma"

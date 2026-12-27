@@ -159,6 +159,23 @@ def ahead(D, B, f, n, sd=None):
     z = sum(x / v for x, v in q) / math.sqrt(sum(1 / v for _, v in q)); return z, min(1, max(0, X / Y)) if Y and z >= 2 else 0.0
 
 
+def intraday(D, B, f, sd):
+    """同じ日の先に終わったレースの偏りを足すと、後のレースの結果をよく説明できるようになるかの強さ"""
+    if not sd: return None
+    G = []
+    for (c, s), dd in D.by.items():
+        if s != f: continue
+        for R in dd.values():
+            P = J = g = 0.0; n = 0
+            for x in R:
+                if B.g not in x["SI"] or x["line"]: continue
+                S, I = x["SI"][B.g]; r = S - B.of(x)[0] * I
+                if n >= 3: m = P / (1 / sd ** 2 + J); g += (m * r - m * m * I / 2) / B.phi
+                P += r / B.phi; J += I / B.phi; n += 1
+            if n > 3: G.append(g)
+    return st.fmean(G) / (st.stdev(G) / math.sqrt(len(G))) if len(G) >= 30 and st.stdev(G) else None
+
+
 def window(D, key, d, going):
     """対象日の前の、比べてよい開催日を新しい順に選ぶ。使わなかった理由も返す"""
     c, f = key; why = []; days = [x for x in sorted(D.by[key], reverse=True) if x < d]; cut = D.lastcut(key, d); out = []; prev = d
@@ -221,6 +238,7 @@ def judge(a):
     var = collections.defaultdict(dict)
     for r in rd(a.variant) if a.variant else []:
         if r["variant_points"] and r["race_date"] < d0: var[(r["course_code"], r["surface"])][r["race_date"]] = float(r["variant_points"])
+    IN = {(g, f): intraday(D, L[g], f, p["sd"]) for (g, f), p in P.items()}
     md = [f"# トラックバイアス判定 {d0}", "", "| 場・コース | 枠 | 位置取り | 使った日 |", "|---|---|---|---|"]; body, js = [], []
     for k in sorted(T):
         c, f = k; kai, ni = T[k]; ds, why = W[k]; R = [x for x in D.R if (x["c"], x["s"]) == k and x["d"] in ds] ; use = ds[:WIN[f]]; R1 = [x for x in R if x["d"] in use]; name = PLACE.get(c, c) + JA[f]; fl = list(why); res = {}
@@ -247,9 +265,10 @@ def judge(a):
         sec = [f"## {name}" + (f"（第{kai}回{ni}日目）" if kai else ""), ""]
         for g, t, lb, od in (("draw", "枠", ldraw, ("内（1〜3枠）", "中（4・5枠）", "外（6〜8枠）")), ("pos", "位置取り", lpos, ("前（先頭〜3割）", "中団", "後ろ（6割〜最後方）"))):
             r = B[g].dev(R1); p = P[(g, f)]; vd = verdict(g, r); us = B[g].a.get(k, (B[g].f[f], 0))[0]; res[g] = dict(verdict=vd, usual_pt=round(pt(us, g), 1), races=r["n"] if r else 0)
+            res[g]["today"] = dict(usual=us, cells={"|".join(q[2:]): v[0] for q, v in B[g].b.items() if q[:2] == k}, phi=B[g].phi, day_sd=p["sd"], carry=0.0, intraday=IN[(g, f)], going=go.get(k))   # 当日の結果で更新するときの出発点
             sec += [f"### {t}: {vd}", "", f"- いつもの値: {side(g, us)}が {abs(pt(us, g)):.1f}ポイント有利" + ("（差はほとんどない）" if abs(pt(us, g)) < 1 else "")]
             if r:
-                sh = p["sd"] ** 2 / (p["sd"] ** 2 + r["se"] ** 2) if p["sd"] is not None else None; nx = None if sh is None else r["d"] * sh * p["rho"]; res[g].update(now_pt=round(pt(r["now"], g), 1), dev_pt=round(pt(r["d"], g), 1), strength=round(r["d"] / r["se"], 2), carry_pt=None if nx is None else round(pt(nx, g), 1), log_odds=dict(usual=r["usual"], dev=r["d"], se=r["se"], day_sd=p["sd"], rho=p["rho"]))
+                sh = p["sd"] ** 2 / (p["sd"] ** 2 + r["se"] ** 2) if p["sd"] is not None else None; nx = None if sh is None else r["d"] * sh * p["rho"]; res[g].update(now_pt=round(pt(r["now"], g), 1), dev_pt=round(pt(r["d"], g), 1), strength=round(r["d"] / r["se"], 2), carry_pt=None if nx is None else round(pt(nx, g), 1), log_odds=dict(usual=r["usual"], dev=r["d"], se=r["se"], day_sd=p["sd"], rho=p["rho"])); res[g]["today"]["carry"] = nx or 0.0
                 sec += [f"- 直近{len(use)}開催日・{r['n']}レース: {side(g, r['now'])}が {abs(pt(r['now'], g)):.1f}ポイント有利（いつもとの差 {side(g, r['d'])}へ {abs(pt(r['d'], g)):.1f}、強さ {r['d'] / r['se']:+.1f}）", "- 次の開催日への見込み: " + ("過去の日数が足りず出せない" if nx is None else "この種の偏りが翌日まで続く根拠は、過去データで確認できていない" if not p["rho"] else f"差のうち {side(g, nx)}へ {abs(pt(nx, g)):.1f}ポイント分だけ残ると見る")]
             q = groups([x for x in R1 if not x["line"]], lb, od)
             if q: sec += ["", "| 区分 | 頭数 | 3着以内 | 複勝率 | オッズからの見込み |", "|---|---|---|---|---|"] + [f"| {n_} | {x} | {y} | {y / x:.0%} | {z / x:.0%} |" for n_, x, y, z in q]
@@ -300,6 +319,8 @@ def check(a):
         B = Base(D.R, g)
         for f in JA: print(f"| {JA[f]} | {t} | " + " | ".join("—" if z is None else f"{z:+.1f}" for z, _ in (ahead(D, B, f, n) for n in (1, 2, 4, 7))) + " |")
     print("\n2.0以上なら続く根拠がある。日数どうしの差が1程度なら、どちらが良いとも言えない。初期設定は芝1日・ダート7日。")
+    print("\n## 当日の前半の結果は、同じ日の後半に効くか\n\n| 芝ダ | 枠 | 位置取り |\n|---|---|---|"); U = {g: Base(D.R, g) for g in FAC}
+    for f in JA: print(f"| {JA[f]} | " + " | ".join("—" if z is None else f"{z:+.1f}" + ("（効く）" if z >= 2 else "（根拠なし）") for z in (intraday(D, U[g], f, persist(D, U[g], f)["sd"]) for g in FAC)) + " |")
 
 
 def main():
