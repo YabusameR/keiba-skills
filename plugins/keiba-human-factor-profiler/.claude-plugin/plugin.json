@@ -1,0 +1,8 @@
+{
+  "name": "keiba-human-factor-profiler",
+  "version": "1.0.0",
+  "description": "競馬の騎手・調教師・乗り替わりを、人気と比べた好走の割合と、同じ馬での腕の差で評価するときのルールと分析スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}

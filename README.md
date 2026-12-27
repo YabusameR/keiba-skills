@@ -11,6 +11,7 @@
 | [keiba-speed-index-calc](plugins/keiba-speed-index-calc/README.md) | 走破タイムから基準タイムと馬場差を求め、スピード指数を出すときのルールと計算スクリプト |
 | [keiba-vertical-horizontal-compare](plugins/keiba-vertical-horizontal-compare/README.md) | 出走馬を自分の過去走と相手の両方で比べ、展開や馬場の有利不利を根拠つきで整理するときのルールと集計スクリプト |
 | [keiba-pedigree-course-matrix](plugins/keiba-pedigree-course-matrix/README.md) | 血統を競馬場・距離・馬場状態ごとの適性として数値にし、産駒の少なさを割り引いて評価するときのルールと分析スクリプト |
+| [keiba-human-factor-profiler](plugins/keiba-human-factor-profiler/README.md) | 騎手・調教師・乗り替わりを、人気と比べた好走の割合と腕の差で評価するときのルールと分析スクリプト |
 
 ## 入れ方
 
@@ -30,6 +31,7 @@
 /plugin install keiba-speed-index-calc@ryoma-keiba-skills
 /plugin install keiba-vertical-horizontal-compare@ryoma-keiba-skills
 /plugin install keiba-pedigree-course-matrix@ryoma-keiba-skills
+/plugin install keiba-human-factor-profiler@ryoma-keiba-skills
 ```
 
 ### .skill ファイルを使う
