@@ -347,6 +347,11 @@ def combo(s, bet):
     return "-".join(f"{x:02d}" for x in p)
 
 
+def id_kinds(db):
+    """DBに入っている馬の見分け方。True=生年と馬名、False=登録番号"""
+    return {bool(r[0]) for t in ("entries", "pedigrees") for r in db.execute(f"SELECT DISTINCT horse_id LIKE 'name:%' FROM {t} WHERE horse_id IS NOT NULL")}
+
+
 def parse_canon(r, ctx):
     tb, sysm, U = ctx["table"], ctx["codes"], ctx["units"]
     g = lambda k: r.get(k) or ""
@@ -590,6 +595,12 @@ def load(a):
             pk = tuple(tables[main][0].get(k, "") for k in PK[main])
             rows.append((n, raw, tables, warn, pk))
         except Bad as e: bad.append((n, e.reason, e.detail, raw))
+    # 馬の見分け方が違うデータ（登録番号 / 生年と馬名）を1つのDBに混ぜない。過去走がつながらなくなるため
+    kinds = {str(h).startswith("name:") for r in rows for t in ("entries", "pedigrees") for x in r[2].get(t, []) if (h := x.get("horse_id"))}
+    have = id_kinds(db)
+    if len(kinds | have) > 1:
+        sys.exit("中止: 馬の見分け方が違うデータは同じDBに混ぜられません（DBは変更していません）。\n"
+                 "JRA公式の成績PDFは生年と馬名、TARGET・JRDBは登録番号で馬を見分けます。別の --db を指定してください")
     # 同一ファイル内の重複: 中身も同じ→duplicate、中身が違う→どちらが正しいか決められないので全部隔離
     group = collections.defaultdict(list)
     for r in rows: group[r[4]].append(r)

@@ -6,7 +6,7 @@
 pypdfium2 が必要（pip install pypdfium2）。PDFの自動ダウンロードはしない。
 --db を付けると、続けて keiba_ingest.py で取り込む。検査に通らないレースは書き出さず、理由を errors.csv に残す。
 """
-import argparse, collections, csv, pathlib, re, subprocess, sys, unicodedata
+import argparse, collections, csv, pathlib, re, sqlite3, subprocess, sys, unicodedata
 
 COURSE = dict(zip("札幌 函館 福島 新潟 東京 中山 中京 京都 阪神 小倉".split(), [f"{i:02d}" for i in range(1, 11)]))
 CLASS = dict(新馬="15", 未勝利="11", **{"1勝": "23", "2勝": "43", "3勝": "67", "OP": "147", "G3": "163", "G2": "179", "G1": "195"})
@@ -199,6 +199,9 @@ def main():
     print(f"\n合計 {len(T['races'])}レース / 注意 {len(W)}件（warnings.csv） / 読めなかった {len(E)}件（errors.csv）→ {o}")
     if a.db and T["races"]:
         S = pathlib.Path(__file__).with_name("keiba_ingest.py")
+        if pathlib.Path(a.db).exists():
+            c = sqlite3.connect(f"file:{pathlib.Path(a.db).resolve()}?mode=ro", uri=True); mix = any(c.execute(f"SELECT 1 FROM {t} WHERE horse_id IS NOT NULL AND horse_id NOT LIKE 'name:%' LIMIT 1").fetchone() for t in ("entries", "pedigrees")); c.close()
+            if mix: q = pathlib.Path(a.db); a.db = str(q.with_name(q.stem + "_jrapdf" + q.suffix)); print(f"\n**{q.name} にはTARGETなど登録番号付きのデータが入っているので、{a.db} に分けて保存する。** 指数や予想では、このファイルを指定する")
         if not pathlib.Path(a.db).exists(): subprocess.run([sys.executable, S, "init", "--db", a.db], check=True)
         for k in ("races", "entries", "results", "payouts", "track_conditions"):
             if T[k]: print(f"\n== {k}"); subprocess.run([sys.executable, S, "load", "--db", a.db, "--format", "canonical", "--table", k, "--source", "jra", "--file", str(o / f"{k}.csv")], check=True)
