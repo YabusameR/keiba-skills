@@ -14,6 +14,7 @@
 | [keiba-human-factor-profiler](plugins/keiba-human-factor-profiler/README.md) | 騎手・調教師・乗り替わりを、人気と比べた好走の割合と腕の差で評価するときのルールと分析スクリプト |
 | [keiba-paddock-gauntlet-checker](plugins/keiba-paddock-gauntlet-checker/README.md) | パドックと返し馬の観測を、オッズを見る前に記録・確定し、直前の変化を整理するときのルールと記録スクリプト |
 | [keiba-race-gatekeeper](plugins/keiba-race-gatekeeper/README.md) | レースを勝負・保留・見送りに理由付きで仕分け、控除率に勝てる根拠があるかを確かめるときのルールと判定スクリプト |
+| [keiba-staking-and-anti-trigami](plugins/keiba-staking-and-anti-trigami/README.md) | 買い目に上限付きで金額を配分し、当たっても赤字になる買い目を検査するときのルールと計算スクリプト |
 
 ## 入れ方
 
@@ -36,6 +37,7 @@
 /plugin install keiba-human-factor-profiler@ryoma-keiba-skills
 /plugin install keiba-paddock-gauntlet-checker@ryoma-keiba-skills
 /plugin install keiba-race-gatekeeper@ryoma-keiba-skills
+/plugin install keiba-staking-and-anti-trigami@ryoma-keiba-skills
 ```
 
 ### .skill ファイルを使う
