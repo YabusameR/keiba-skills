@@ -1,0 +1,8 @@
+{
+  "name": "keiba-postmortem-logger",
+  "version": "1.0.0",
+  "description": "競馬の結果を買い目や事前の判定と突き合わせ、収支の集計・外れた原因の仕分け・基準の見直し案の管理をするときのルールとスクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}
