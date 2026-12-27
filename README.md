@@ -9,6 +9,7 @@
 | [keiba-data-ingestion](plugins/keiba-data-ingestion/README.md) | TARGETやJRDBなどのデータを検査しながら、1つのデータベースにまとめるときのルールと変換スクリプト |
 | [keiba-leak-and-sample-guard](plugins/keiba-leak-and-sample-guard/README.md) | バックテストに未来の情報が混ざっていないか、回収率の分母が足りているかを検査するときのルールと検査スクリプト |
 | [keiba-speed-index-calc](plugins/keiba-speed-index-calc/README.md) | 走破タイムから基準タイムと馬場差を求め、スピード指数を出すときのルールと計算スクリプト |
+| [keiba-vertical-horizontal-compare](plugins/keiba-vertical-horizontal-compare/README.md) | 出走馬を自分の過去走と相手の両方で比べ、展開や馬場の有利不利を根拠つきで整理するときのルールと集計スクリプト |
 
 ## 入れ方
 
@@ -26,6 +27,7 @@
 /plugin install keiba-data-ingestion@ryoma-keiba-skills
 /plugin install keiba-leak-and-sample-guard@ryoma-keiba-skills
 /plugin install keiba-speed-index-calc@ryoma-keiba-skills
+/plugin install keiba-vertical-horizontal-compare@ryoma-keiba-skills
 ```
 
 ### .skill ファイルを使う

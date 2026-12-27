@@ -22,6 +22,11 @@
       "name": "keiba-speed-index-calc",
       "source": "./plugins/keiba-speed-index-calc",
       "description": "競馬の走破タイムから基準タイムと馬場差を推定し、条件の違いをならしたスピード指数を出すときのルールと計算スクリプト"
+    },
+    {
+      "name": "keiba-vertical-horizontal-compare",
+      "source": "./plugins/keiba-vertical-horizontal-compare",
+      "description": "競馬の出走馬を自分の過去走（タテ）と相手（ヨコ）の両方で比べ、展開・馬場・枠の有利不利を根拠つきのタグにするときのルールと集計スクリプト"
     }
   ]
 }
