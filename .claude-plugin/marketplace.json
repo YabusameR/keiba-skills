@@ -42,6 +42,11 @@
       "name": "keiba-paddock-gauntlet-checker",
       "source": "./plugins/keiba-paddock-gauntlet-checker",
       "description": "競馬のパドックと返し馬の観測を、オッズを見る前に記録・確定し、直前の状態変化を整理して振り返るときのルールと記録スクリプト"
+    },
+    {
+      "name": "keiba-race-gatekeeper",
+      "source": "./plugins/keiba-race-gatekeeper",
+      "description": "競馬の開催日のレースを、勝負・保留・見送りに理由付きで仕分け、控除率に勝てる根拠があるかを先に確かめるときのルールと判定スクリプト"
     }
   ]
 }
