@@ -1,0 +1,8 @@
+{
+  "name": "keiba-speed-index-calc",
+  "version": "1.0.0",
+  "description": "競馬の走破タイムから基準タイムと馬場差を推定し、条件の違いをならしたスピード指数を出すときのルールと計算スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}
