@@ -1,0 +1,8 @@
+{
+  "name": "keiba-value-longshot-miner",
+  "version": "1.0.0",
+  "description": "人気の割に評価が低すぎる馬を、オッズに織り込まれていない根拠から抽出し、軸候補・単勝・ヒモに分けるときのルールと計算スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}
