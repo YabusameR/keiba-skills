@@ -1,0 +1,17 @@
+{
+  "name": "ryoma-keiba-skills",
+  "owner": {
+    "name": "YabusameRyoma"
+  },
+  "metadata": {
+    "description": "競馬データ分析向けのClaudeスキル集",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "keiba-data-ingestion",
+      "source": "./plugins/keiba-data-ingestion",
+      "description": "TARGET・JRDBなどの競馬データを検査しながら正規化し、SQLiteのレースDBへ取り込むときのルールと変換スクリプト"
+    }
+  ]
+}

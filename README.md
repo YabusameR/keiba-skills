@@ -1,0 +1,39 @@
+# keiba-skills
+
+りょうまが作った、競馬データ分析向けのClaudeスキル集です。
+
+## スキル一覧
+
+| スキル | できること |
+|---|---|
+| [keiba-data-ingestion](plugins/keiba-data-ingestion/README.md) | TARGETやJRDBなどのデータを検査しながら、1つのデータベースにまとめるときのルールと変換スクリプト |
+
+## 入れ方
+
+### Claude Code
+
+最初に1回だけ、このスキル集を登録します。
+
+```
+/plugin marketplace add YabusameR/keiba-skills
+```
+
+使いたいスキルを入れます。
+
+```
+/plugin install keiba-data-ingestion@ryoma-keiba-skills
+```
+
+### .skill ファイルを使う
+
+[最新のリリース](https://github.com/YabusameR/keiba-skills/releases/latest)から、使いたい `.skill` をダウンロードして、Claudeのスキル設定画面からアップロードします。
+
+中身はzipです。展開してできるフォルダを `~/.claude/skills/` に置けば、Claude Codeでも使えます。
+
+## 競馬データについて
+
+このリポジトリに競馬のデータは入っていません。データは各自で契約・取得し、提供元の規約を守って使ってください。
+
+## ライセンス
+
+[MIT License](LICENSE) です。
