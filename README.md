@@ -12,6 +12,7 @@
 | [keiba-vertical-horizontal-compare](plugins/keiba-vertical-horizontal-compare/README.md) | 出走馬を自分の過去走と相手の両方で比べ、展開や馬場の有利不利を根拠つきで整理するときのルールと集計スクリプト |
 | [keiba-pedigree-course-matrix](plugins/keiba-pedigree-course-matrix/README.md) | 血統を競馬場・距離・馬場状態ごとの適性として数値にし、産駒の少なさを割り引いて評価するときのルールと分析スクリプト |
 | [keiba-human-factor-profiler](plugins/keiba-human-factor-profiler/README.md) | 騎手・調教師・乗り替わりを、人気と比べた好走の割合と腕の差で評価するときのルールと分析スクリプト |
+| [keiba-track-bias-detector](plugins/keiba-track-bias-detector/README.md) | 競馬場・芝ダートごとに、枠と位置取りの有利不利がいつもと違うかを判定するときのルールと計算スクリプト |
 | [keiba-paddock-gauntlet-checker](plugins/keiba-paddock-gauntlet-checker/README.md) | パドックと返し馬の観測を、オッズを見る前に記録・確定し、直前の変化を整理するときのルールと記録スクリプト |
 | [keiba-race-gatekeeper](plugins/keiba-race-gatekeeper/README.md) | レースを勝負・保留・見送りに理由付きで仕分け、控除率に勝てる根拠があるかを確かめるときのルールと判定スクリプト |
 | [keiba-staking-and-anti-trigami](plugins/keiba-staking-and-anti-trigami/README.md) | 買い目に上限付きで金額を配分し、当たっても赤字になる買い目を検査するときのルールと計算スクリプト |
@@ -36,6 +37,7 @@
 /plugin install keiba-vertical-horizontal-compare@ryoma-keiba-skills
 /plugin install keiba-pedigree-course-matrix@ryoma-keiba-skills
 /plugin install keiba-human-factor-profiler@ryoma-keiba-skills
+/plugin install keiba-track-bias-detector@ryoma-keiba-skills
 /plugin install keiba-paddock-gauntlet-checker@ryoma-keiba-skills
 /plugin install keiba-race-gatekeeper@ryoma-keiba-skills
 /plugin install keiba-staking-and-anti-trigami@ryoma-keiba-skills
