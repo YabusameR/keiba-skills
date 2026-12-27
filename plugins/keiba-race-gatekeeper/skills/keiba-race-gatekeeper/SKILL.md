@@ -48,6 +48,7 @@ python3 $K review --db keiba.db --log log.jsonl                                 
 4. **PLAY を優先度順に見る。** 1日の上限は3レース（`--max-play`）。候補の馬・見積もり勝率・下限オッズを伝える。
    下限オッズを切ったら、そのレースは見送りに変わる。
 5. **買い目と金額は決めない。** 後段（穴馬抽出、資金配分）へ渡すのは PLAY と、その条件だけ。
+   `keiba-staking-and-anti-trigami` に渡すときは、`gate` に `--probs probs.csv` を付けて全頭の見積もり勝率を書き出す。
 6. **`review` で振り返る。** 見送ったレースも含めて数える。`references/race-tiers.md`。
 
 DBが無く「今日どれを買えばいい？」と聞かれたときは、レースを選ばない。

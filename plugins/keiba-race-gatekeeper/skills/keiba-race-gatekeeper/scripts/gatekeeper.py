@@ -141,7 +141,7 @@ def gate(a):
     old = {}
     if a.log and pathlib.Path(a.log).exists():
         for l in open(a.log, encoding="utf-8"): r = json.loads(l); old.setdefault(r["race_key"], []).append(r)
-    out = []
+    out, PR = [], []
     for k, v in G.items():
         r0 = v[0]; n = len(v); why, c = [], []; note = []; X = [rating(H, r["h"], D, r["surface"], r["cw"] / 10 if r["cw"] else None) for r in v]; O = [od.get((k, r["no"])) for r in v]; fav = pf = None; ev = []; nc = None
         if r0["surface"] == "jump": why.append("JUMP")
@@ -156,7 +156,7 @@ def gate(a):
             else:
                 R = list(zip(O, X))
                 if unknown(R) >= UNK: why.append("DATA_THIN")
-                P = prob(feats(R), M["w"]); nc = math.exp(-sum(p * math.log(p) for p in P)); f = min(range(n), key=lambda i: O[i]); fav, pf = O[f], P[f]
+                P = prob(feats(R), M["w"]); PR += [dict(race_key=k, horse_no=v[i]["no"], win_prob=f"{P[i]:.5f}", win_odds=O[i], observed_at=at.get(k, "")) for i in range(n)]; nc = math.exp(-sum(p * math.log(p) for p in P)); f = min(range(n), key=lambda i: O[i]); fav, pf = O[f], P[f]
                 ev = sorted(((P[i] * O[i], i) for i in range(n)), reverse=True); good = [(e, i) for e, i in ev if e >= EV_MIN]; c = [(e, i) for e, i in good if P[i] >= P_MIN]
                 if not c: why.append("LONGSHOT_ONLY" if good else "LOW_EV_FAVORITE" if fav < 2.5 else "NO_VALUE")
                 if nc >= NOISE: why.append("HIGH_NOISE")
@@ -194,6 +194,8 @@ def gate(a):
         with open(a.log, "a", encoding="utf-8") as f:
             for r in out: f.write(json.dumps(dict(at=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).isoformat(timespec="seconds"), date=D, race_key=r["race_key"], verdict=r["verdict"], tier=r["tier"], reasons=r["reasons"], horse_no=r["_no"], odds=r["odds"], ev=r["ev"], odds_hash=r["_h"], proof=M["proof"]), ensure_ascii=False) + "\n")
     with open(a.out, "w", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, [c for c in out[0] if c[0] != "_"], extrasaction="ignore"); w.writeheader(); w.writerows(out)
+    if a.probs and PR:
+        with open(a.probs, "w", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, PR[0]); w.writeheader(); w.writerows(PR)
     C = collections.Counter(r["verdict"] for r in out); print(f"{D}: " + "、".join(f"{x} {C[x]}" for x in ("PLAY", "HOLD", "PASS")) + f" / 全{len(out)}レース → {a.out}\n根拠: {M['proof']}\n見送り・保留の理由: " + "、".join(f"{k} {n}" for k, n in collections.Counter(t for r in out for t in r["reasons"].split("|") if t).most_common()))
     if not C["PLAY"]: print("今日は勝負レースなし。無理に探さない。")
 
@@ -225,7 +227,7 @@ def review(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest="cmd", required=True)
     q = s.add_parser("fit"); [q.add_argument(x, required=True) for x in ("--db", "--runs", "--as-of", "--out")]
-    q = s.add_parser("gate"); [q.add_argument(x, required=True) for x in ("--db", "--runs", "--model", "--date", "--out")]; q.add_argument("--odds", help="race_key,horse_no,odds,observed_at"); q.add_argument("--flags", help="race_key,horse_no,flag,source"); q.add_argument("--log"); q.add_argument("--max-play", type=int, default=3, help="1日の勝負レースの上限")
+    q = s.add_parser("gate"); [q.add_argument(x, required=True) for x in ("--db", "--runs", "--model", "--date", "--out")]; q.add_argument("--odds", help="race_key,horse_no,odds,observed_at"); q.add_argument("--flags", help="race_key,horse_no,flag,source"); q.add_argument("--log"); q.add_argument("--probs", help="全頭の見積もり勝率を書き出す（資金配分スキル用）"); q.add_argument("--max-play", type=int, default=3, help="1日の勝負レースの上限")
     q = s.add_parser("review"); q.add_argument("--db", required=True); q.add_argument("--log", required=True); q.add_argument("--allow-late", action="store_true", help="過去日の再現テスト用。実績としては使わない")
     a = p.parse_args(); globals()[a.cmd](a)
 

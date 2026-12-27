@@ -1,6 +1,6 @@
 {
   "name": "keiba-race-gatekeeper",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "競馬の開催日のレースを、勝負・保留・見送りに理由付きで仕分け、控除率に勝てる根拠があるかを先に確かめるときのルールと判定スクリプト",
   "author": {
     "name": "YabusameRyoma"
