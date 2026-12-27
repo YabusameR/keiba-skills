@@ -37,6 +37,11 @@
       "name": "keiba-human-factor-profiler",
       "source": "./plugins/keiba-human-factor-profiler",
       "description": "競馬の騎手・調教師・乗り替わりを、人気と比べた好走の割合と、同じ馬での腕の差で評価するときのルールと分析スクリプト"
+    },
+    {
+      "name": "keiba-paddock-gauntlet-checker",
+      "source": "./plugins/keiba-paddock-gauntlet-checker",
+      "description": "競馬のパドックと返し馬の観測を、オッズを見る前に記録・確定し、直前の状態変化を整理して振り返るときのルールと記録スクリプト"
     }
   ]
 }
