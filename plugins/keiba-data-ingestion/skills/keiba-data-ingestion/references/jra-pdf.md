@@ -7,7 +7,7 @@ https://jra.jp/datafile/seiseki/report/index.html
 
 ```bash
 pip install pypdfium2      # このスクリプトだけ追加のライブラリが必要
-python3 <このスキルのフォルダ>/scripts/jra_pdf.py pdf/ --out csv/ --db keiba.db
+python3 <このスキルのフォルダ>/scripts/jra_pdf.py pdf/      # keiba_jrapdf.db に入る
 ```
 
 PDFは、ユーザーがブラウザで保存したものを使う。**自動でダウンロードする機能は無い。** 頼まれたら、
@@ -16,7 +16,7 @@ JRAが自動取得をどう扱うか確認できていないことを伝え、JR
 
 | 出力 | 内容 |
 |---|---|
-| races / entries / results / payouts / track_conditions.csv | 取り込み用。`--db` を付けるとそのまま入る |
+| races / entries / results / payouts / track_conditions.csv | 取り込み用。そのまま `keiba_jrapdf.db` に入る（`--csv-only` ならCSVだけ） |
 | rail.csv | 開催日ごとの芝の使用コース（A〜D） |
 | events.csv | 使用コースが変わった日。`keiba-track-bias-detector` の `--events` にそのまま使える |
 | warnings.csv | 書き出したが確かめたほうがよいレース |
@@ -41,7 +41,8 @@ JRAが自動取得をどう扱うか確認できていないことを伝え、JR
 
 混ざらないように、スクリプトが自動で止める・分ける。
 
-- 登録番号付きのDBを `--db` に指定してPDFを取り込むと、`keiba_jrapdf.db` のように別のファイルへ保存し、名前を表示する
+- PDFのデータは、最初から `keiba_jrapdf.db` に保存する。`--db` で別の名前を指定しても、末尾に `_jrapdf` を付ける
+- 指数や予想のスキルには、`--db keiba_jrapdf.db` を渡す
 - PDFのDBにTARGETやJRDBを取り込もうとすると、何も変えずに中止する。別の `--db` を指定してやり直す
 
 両方のDBがあるときは、どちらを使うかをユーザーに確かめ、途中で切り替えない。指数や検証のファイルも、DBごとに分ける。

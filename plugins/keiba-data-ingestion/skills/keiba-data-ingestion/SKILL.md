@@ -25,7 +25,7 @@ python3 $S quarantine --db keiba.db                       # 未解決の一覧
 python3 $S quarantine --db keiba.db --resolve 12 --note "元データを再出力して取り込み済み"
 ```
 
-JRA公式の成績PDFは `scripts/jra_pdf.py` で読む（`references/jra-pdf.md`）。
+JRA公式の成績PDFは `scripts/jra_pdf.py` で読み、`keiba_jrapdf.db` に入れる（`references/jra-pdf.md`）。
 
 `canonical` は見出し付きCSV/TSV用（`--tsv`）。列名や単位が違うときは `--map` のJSONで対応づける。
 書き方と、JV-Data・地方競馬DATA・配当CSVの入れ方は `references/source-mappings.md`。

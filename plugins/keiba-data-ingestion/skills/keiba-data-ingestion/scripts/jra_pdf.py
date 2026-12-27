@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """JRA公式「年度別全成績」PDF（1開催日1ファイル）を読み取り、取り込み用のCSVにする。
 
-  python3 jra_pdf.py PDFまたはフォルダ ... --out 出力フォルダ [--db keiba.db]
+  python3 jra_pdf.py PDFまたはフォルダ ... [--out 出力フォルダ] [--db keiba_jrapdf.db] [--csv-only]
 
 pypdfium2 が必要（pip install pypdfium2）。PDFの自動ダウンロードはしない。
---db を付けると、続けて keiba_ingest.py で取り込む。検査に通らないレースは書き出さず、理由を errors.csv に残す。
+続けて keiba_ingest.py で keiba_jrapdf.db に取り込む（--csv-only ならCSVだけ）。TARGETなどのDBとは必ず別のファイルにする。検査に通らないレースは書き出さず、理由を errors.csv に残す。
 """
-import argparse, collections, csv, pathlib, re, sqlite3, subprocess, sys, unicodedata
+import argparse, collections, csv, pathlib, re, subprocess, sys, unicodedata
 
 COURSE = dict(zip("札幌 函館 福島 新潟 東京 中山 中京 京都 阪神 小倉".split(), [f"{i:02d}" for i in range(1, 11)]))
 CLASS = dict(新馬="15", 未勝利="11", **{"1勝": "23", "2勝": "43", "3勝": "67", "OP": "147", "G3": "163", "G2": "179", "G1": "195"})
@@ -180,7 +180,8 @@ def read(path):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("pdf", nargs="+"); p.add_argument("--out", required=True); p.add_argument("--db"); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument("pdf", nargs="+"); p.add_argument("--out", default="jrapdf_csv"); p.add_argument("--db", default="keiba_jrapdf.db"); p.add_argument("--csv-only", action="store_true"); a = p.parse_args(); q = pathlib.Path(a.db)
+    if not q.stem.endswith("_jrapdf"): a.db = str(q.with_name(q.stem + "_jrapdf" + (q.suffix or ".db"))); print(f"PDFのデータは {a.db} に分けて保存する")
     F = sorted({f for x in map(pathlib.Path, a.pdf) for f in (x.rglob("*.pdf") if x.is_dir() else [x])}); T = collections.defaultdict(list); E, W, RL = [], [], []
     if not F or not all(f.exists() for f in F): sys.exit("PDFがない: " + "、".join(str(f) for f in F if not f.exists()))
     for f in F:
@@ -197,11 +198,9 @@ def main():
     wr("errors.csv", ["file", "race", "reason"], E); wr("warnings.csv", ["file", "race_key", "reason"], W); RL.sort(key=lambda r: (r[1], r[0])); wr("rail.csv", ["race_date", "course_code", "kai", "turf_course"], RL)
     wr("events.csv", "date course_code surface event detail source".split(), [(y[0], y[1], "turf", "柵移動", f"{x[3]}→{y[3]}", "JRA年度別全成績PDF") for x, y in zip(RL, RL[1:]) if x[1] == y[1] and x[3] != y[3]])
     print(f"\n合計 {len(T['races'])}レース / 注意 {len(W)}件（warnings.csv） / 読めなかった {len(E)}件（errors.csv）→ {o}")
-    if a.db and T["races"]:
+    if not a.csv_only and T["races"]:
+        print(f"保存先: {a.db}")
         S = pathlib.Path(__file__).with_name("keiba_ingest.py")
-        if pathlib.Path(a.db).exists():
-            c = sqlite3.connect(f"file:{pathlib.Path(a.db).resolve()}?mode=ro", uri=True); mix = any(c.execute(f"SELECT 1 FROM {t} WHERE horse_id IS NOT NULL AND horse_id NOT LIKE 'name:%' LIMIT 1").fetchone() for t in ("entries", "pedigrees")); c.close()
-            if mix: q = pathlib.Path(a.db); a.db = str(q.with_name(q.stem + "_jrapdf" + q.suffix)); print(f"\n**{q.name} にはTARGETなど登録番号付きのデータが入っているので、{a.db} に分けて保存する。** 指数や予想では、このファイルを指定する")
         if not pathlib.Path(a.db).exists(): subprocess.run([sys.executable, S, "init", "--db", a.db], check=True)
         for k in ("races", "entries", "results", "payouts", "track_conditions"):
             if T[k]: print(f"\n== {k}"); subprocess.run([sys.executable, S, "load", "--db", a.db, "--format", "canonical", "--table", k, "--source", "jra", "--file", str(o / f"{k}.csv")], check=True)
