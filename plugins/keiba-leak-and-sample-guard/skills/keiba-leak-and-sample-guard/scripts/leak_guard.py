@@ -324,7 +324,7 @@ def bets(a):
     if not ng: print("- なし")
     if a.json:
         for o in out: o["years"] = {str(k): x for k, x in o["years"].items()}
-        pathlib.Path(a.json).write_text(json.dumps(dict(status=v, tried=m, global_findings=glob, segments=out), ensure_ascii=False, indent=1), encoding="utf-8")
+        pathlib.Path(a.json).write_text(json.dumps(dict(status=v, tried=m, period=[str(min(r["_d"] for r in G)), str(max(r["_d"] for r in G))], selected_by=a.selected_by, global_findings=glob, segments=out), ensure_ascii=False, indent=1), encoding="utf-8")
         print(f"\n全件: {a.json}")
     return CODE[v]
 

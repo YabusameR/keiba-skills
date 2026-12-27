@@ -254,7 +254,7 @@ def plan(a):
         w = csv.writer(f); w.writerow("race_key bet_type combination odds observed_at amount est_prob ev status".split()); w.writerows([race, NAME[t["b"]], "-".join(map(str, t["c"])), t["o"], t["at"], t["s"], f"{t['p']:.4f}", f"{t['ev']:.2f}", st_] for t in T)
     if a.commit:
         if st_.startswith("REJECT"): die("仮の計算は確定できない")
-        write(a.ledger, dict(type="bet", date=d, at=t0.isoformat(timespec="seconds"), race=race, yen=R["total"], fun=a.fun, status=st_, tickets=[[t["b"], "-".join(map(str, t["c"])), t["o"], t["s"]] for t in T])); print("\n台帳に記録した。購入は自分で行う。買わなかった場合は settle --payout に同じ額を入れて戻す。")
+        write(a.ledger, dict(type="bet", date=d, at=t0.isoformat(timespec="seconds"), race=race, yen=R["total"], fun=a.fun, status=st_, tickets=[[t["b"], "-".join(map(str, t["c"])), t["o"], t["s"], round(t["p"], 4)] for t in T])); print("\n台帳に記録した。購入は自分で行う。買わなかった場合は settle --payout に同じ額を入れて戻す。")
 
 
 def spread(a):

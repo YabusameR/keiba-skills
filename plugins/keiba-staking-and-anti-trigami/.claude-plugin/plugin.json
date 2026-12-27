@@ -1,6 +1,6 @@
 {
   "name": "keiba-staking-and-anti-trigami",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "競馬の買い目に上限付きで金額を配分し、当たっても赤字になる買い目を検査するときのルールと計算スクリプト",
   "author": {
     "name": "YabusameRyoma"
