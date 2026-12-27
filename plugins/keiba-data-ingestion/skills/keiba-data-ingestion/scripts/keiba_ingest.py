@@ -11,7 +11,7 @@
 """
 import argparse, collections, csv, datetime as dt, hashlib, io, json, pathlib, re, sqlite3, sys, unicodedata
 
-VERSION = "1.0"
+VERSION = "1.1"
 JST = dt.timezone(dt.timedelta(hours=9))
 # 値が食い違ったときに残す側（小さいほど優先）
 PRIORITY = {"jravan": 0, "target": 1, "nar": 1, "jrdb": 2, "manual": 3, "web": 4}
@@ -194,11 +194,12 @@ def parse_target(c, ctx):
     going = GOING_JA.get(nfkc(c[13]))
     if nfkc(c[13]) and not going: raise Bad("unknown_code", f"馬場状態={c[13]}")
     lay = ctx["layout"]
+    jump, course_layout = track(c[11])
     odds = num(c[42 if lay == "basic+odds" else 49], "単勝オッズ", 10, True) if lay.endswith("odds") else None
     w, _ = weight_pair(num(c[34], "馬体重"), None)
     race = dict(race_key=key, race_date=rd, course_code=course, kai=kai, nichi=nichi, race_no=rno,
                 race_name=nfkc(c[8]) or None, class_code=nfkc(c[9]) or None,
-                surface="jump" if re.fullmatch(r"5\d", nfkc(c[11])) else surf,
+                surface="jump" if jump else surf, layout=course_layout,
                 distance_m=num(c[12], "距離"), declared_runners=num(c[19], "頭数"))
     ent = dict(race_key=key, horse_no=hno, horse_id=horse_id(c[38]), horse_name=nfkc(c[14]), sex=nfkc(c[15]) or None,
                age=num(c[16], "年齢"), carried_weight_x10=num(c[18], "斤量", 10, True), jockey_name=nfkc(c[17]) or None,
@@ -213,6 +214,16 @@ def parse_target(c, ctx):
         out["track_conditions"] = [dict(race_date=rd, course_code=course, race_key=key, surface=race["surface"],
                                         status=ctx["cond_state"], observed_at=ctx["observed"], going=going, going_raw=nfkc(c[13]))]
     return out, warn
+
+
+def track(code):
+    """トラックコード → (障害か, 内外)。TARGET(TrC): 0芝 1ダ 2,3障害 8芝外 / JV-Data(TrJ): 2桁、51以上が障害"""
+    c = nfkc(code)
+    if not c: return None, None
+    if c not in ("0", "1", "2", "3", "8") and not (c.isdigit() and (10 <= int(c) <= 29 or 51 <= int(c) <= 59)):
+        raise Bad("unknown_code", f"トラックコード={code}")
+    n = int(c)
+    return n in (2, 3) or n >= 51, "outer" if n in (8, 12, 18) else "std"
 
 
 def status(ab): return "scratched" if ab == "scratched" else "excluded" if ab in DNS else "entered"
@@ -243,7 +254,7 @@ def parse_sed(b, ctx):
     pt = f(371, 4)
     post = f"{pt[:2]}:{pt[2:]}" if re.fullmatch(r"([01]\d|2[0-3])[0-5]\d", pt) and pt != "0000" else None
     race = dict(race_key=key, race_date=rd, course_code=course, kai=kai, nichi=nichi, race_no=rno, race_name=f(81, 50) or None,
-                surface=surf, distance_m=num(f(63, 4), "距離"), declared_runners=num(f(131, 2), "頭数"), post_time=post)
+                surface=surf, layout="outer" if surf == "turf" and f(69, 1) == "2" else "std", distance_m=num(f(63, 4), "距離"), declared_runners=num(f(131, 2), "頭数"), post_time=post)
     ent = dict(race_key=key, horse_no=hno, horse_id=horse_id(f(11, 8)), horse_name=f(27, 36),
                carried_weight_x10=num(f(148, 3), "斤量", zero_null=True), jockey_code=f(323, 5) or None,
                trainer_code=f(328, 5) or None, horse_weight=w, horse_weight_diff=d, entry_status=status(ab))
@@ -268,7 +279,7 @@ def parse_sed(b, ctx):
 
 
 CANON = {  # canonical形式で受け取る列（人が読む単位: kg・秒・倍）
-    "races": "race_date race_name class_code surface distance_m declared_runners post_time",
+    "races": "race_date race_name class_code surface track_code layout distance_m declared_runners post_time",
     "entries": "horse_no frame_no horse_id horse_name sex age carried_weight jockey_code jockey_name trainer_code "
                "trainer_name horse_weight horse_weight_diff entry_status",
     "results": "horse_no finish_pos crossing_pos abnormal time last3f corner1 corner2 corner3 corner4 final_win_odds "
@@ -363,11 +374,15 @@ def parse_canon(r, ctx):
     if tb == "races":
         rd = parse_date(g("race_date")) if txt("race_date") else (i or {}).get("date")
         if need(rd, "race_date")[:4] != y: raise Bad("race_id_mismatch", f"{key} と {rd}")
+        jump, lay = track(g("track_code"))
+        if txt("layout"):
+            if txt("layout") not in ("std", "outer"): raise Bad("unknown_code", f"layout={g('layout')}（std / outer）")
+            lay = txt("layout")
         pt = nfkc(g("post_time"))
         if pt and not re.fullmatch(r"([01]?\d|2[0-3]):?[0-5]\d", pt): raise Bad("parse_error", f"post_time={pt}")
         pt = pt.replace(":", "").zfill(4) if pt else ""
         row.update(race_date=rd, course_code=co, kai=int(kai), nichi=int(nichi), race_no=int(rno), race_name=txt("race_name"),
-                   class_code=txt("class_code"), surface=lookup([SURFACE], g("surface"), "surface"),
+                   class_code=txt("class_code"), surface="jump" if jump else lookup([SURFACE], g("surface"), "surface"), layout=lay,
                    distance_m=num(g("distance_m"), "distance_m"), declared_runners=num(g("declared_runners"), "declared_runners"),
                    post_time=f"{pt[:2]}:{pt[2:]}" if pt else None)
     elif tb in ("entries", "results"):
@@ -483,6 +498,10 @@ def connect(p, create=False):
     db = sqlite3.connect(p, isolation_level=None)
     db.execute("PRAGMA foreign_keys=ON")
     if create: db.executescript((pathlib.Path(__file__).parent / "schema.sql").read_text(encoding="utf-8"))
+    elif "layout" not in [x[1] for x in db.execute("PRAGMA table_info(races)")]:
+        db.execute("ALTER TABLE races ADD COLUMN layout TEXT CHECK (layout IN ('std','outer'))")
+        print("注意: 1.0で作ったDBに内外の列を足した。1.0はTARGETの障害戦を平地として保存していたので、"
+              "成績CSVを取り込んだDBは作り直すこと", file=sys.stderr)
     return db
 
 

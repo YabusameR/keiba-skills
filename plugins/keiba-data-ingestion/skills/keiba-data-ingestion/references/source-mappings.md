@@ -43,7 +43,7 @@
 |---|---|---|
 | 1-7 | 年(下2桁)・月・日・回次・場所・日次・R | race_key, race_date |
 | 8, 9 | レース名・クラスコード | races |
-| 10-13 | 芝ダ・トラックコード(51-59は障害)・距離・馬場状態 | races, track_conditions(final) |
+| 10-13 | 芝ダ・トラックコード(0芝・1ダ・2と3障害・8芝外回り)・距離・馬場状態 | races, track_conditions(final) |
 | 14-20 | 馬名・性別・年齢・騎手・斤量・頭数・馬番 | entries, races.declared_runners |
 | 21-23 | 確定着順・入線着順・異常コード | results |
 | 25-27 | 人気・走破タイム(秒)・走破時計(分秒) | results。26と27は一致するか照合 |
@@ -64,6 +64,10 @@
 配当CSV・本日集計CSVなど他の出力は横長で列が多い。スクリプトは未対応なので、公式ヘルプの仕様で払戻部分を
 「1行=1組み合わせ」に直して `canonical --table payouts` で入れる。
 
+**トラックコードは2種類ある。** TARGETの成績CSVは1桁の独自コード（TrC）、JV-Dataは2桁（TrJ。51以上が障害、12と18が外回り）。
+桁数で見分けて、障害は `surface=jump`、外回りは `layout=outer` にそろえる。
+京都・新潟・阪神の芝には、内と外で同じ距離のコースがあるので、タイムを比べるときは layout も分ける。
+
 ## 4. JRDB 成績データ SED（`--format jrdb-sed`）
 
 固定長376バイト（改行2を含む）、cp932。位置は**バイト単位**なので、文字列にしてから切り出すと全角のところでずれる。
@@ -73,7 +77,7 @@
 |---|---|---|---|
 | 1 / 3 / 5 / 6 / 7 / 9 | 2/2/1/1/2/2 | 場・年・回・日・R・馬番 | 日は16進の小文字 |
 | 11 / 19 / 27 | 8/8/36 | 血統登録番号・年月日・馬名 | |
-| 63 / 67 / 70 | 4/1/2 | 距離・芝ダ障害・馬場状態 | |
+| 63 / 67 / 69 / 70 | 4/1/1/2 | 距離・芝ダ障害・内外・馬場状態 | 内外 2=外 |
 | 81 / 131 | 50/2 | レース名・頭数 | |
 | 141 / 143 / 144 / 148 | 2/1/4/3 | 着順・異常区分・タイム(分+秒3桁)・斤量(0.1kg) | |
 | 175 / 181 / 291 | 6/2/6 | 確定単勝・人気・確定複勝(下) | results へ |
@@ -93,7 +97,7 @@ IDM・指数などの列、KYI（前日の競走馬データ）など他のフ�
 
 | 表 | 列（*は必須） |
 |---|---|
-| races | race_date*, race_name, class_code, surface, distance_m, declared_runners, post_time |
+| races | race_date*, race_name, class_code, surface, track_code, layout, distance_m, declared_runners, post_time |
 | entries | horse_no*, frame_no, horse_id, horse_name, sex, age, carried_weight, jockey_code, jockey_name, trainer_code, trainer_name, horse_weight, horse_weight_diff, entry_status |
 | results | horse_no*, finish_pos, crossing_pos, abnormal, time, last3f, corner1-4, final_win_odds, final_place_low, final_popularity |
 | payouts | bet_type*, combination*, payout_yen*, popularity |
@@ -155,5 +159,6 @@ JV-Linkの生データはWindowsで取得する。PC-KEIBA Database や JVLinkTo
 
 ## 公式仕様
 - TARGET 成績CSV: https://targetfaq.jra-van.jp/faq/detail?site=SVKNEGBV&category=48&id=681
+- TARGET トラックコード: https://targetfaq.jra-van.jp/faq/detail?site=SVKNEGBV&id=707
 - TARGET レースID: https://targetfaq.jra-van.jp/faq/detail?site=SVKNEGBV&id=658
 - JRDB SED: http://www.jrdb.com/program/Sed/sed_doc.txt ／ コード表: https://jrdb.com/data_introduction/jrdb_code.html

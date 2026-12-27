@@ -1,6 +1,6 @@
 {
   "name": "keiba-data-ingestion",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "TARGET・JRDBなどの競馬データを検査しながら正規化し、SQLiteのレースDBへ取り込むときのルールと変換スクリプト",
   "author": {
     "name": "YabusameRyoma"
