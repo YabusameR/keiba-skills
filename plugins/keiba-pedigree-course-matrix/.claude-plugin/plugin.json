@@ -1,0 +1,8 @@
+{
+  "name": "keiba-pedigree-course-matrix",
+  "version": "1.0.0",
+  "description": "競馬の血統を競馬場・芝ダート・距離・馬場状態ごとの適性として数値にし、産駒の少なさを割り引いて評価するときのルールと分析スクリプト",
+  "author": {
+    "name": "YabusameRyoma"
+  }
+}

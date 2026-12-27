@@ -27,6 +27,11 @@
       "name": "keiba-vertical-horizontal-compare",
       "source": "./plugins/keiba-vertical-horizontal-compare",
       "description": "競馬の出走馬を自分の過去走（タテ）と相手（ヨコ）の両方で比べ、展開・馬場・枠の有利不利を根拠つきのタグにするときのルールと集計スクリプト"
+    },
+    {
+      "name": "keiba-pedigree-course-matrix",
+      "source": "./plugins/keiba-pedigree-course-matrix",
+      "description": "競馬の血統を競馬場・芝ダート・距離・馬場状態ごとの適性として数値にし、産駒の少なさを割り引いて評価するときのルールと分析スクリプト"
     }
   ]
 }
